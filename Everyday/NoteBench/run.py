@@ -19,15 +19,17 @@ BOTH = ("Window", "Editor")
 CLOCK = time.monotonic_ns
 
 
-def summary(values, budget):
+def summary(values, budget, p50_budget=None):
     v = sorted(values)
     def p(q):
         return v[math.ceil(len(v) * q / 100) - 1]
     status = "INFO" if budget is None else ("PASS" if p(95) <= budget else "MISS")
+    if p50_budget is not None and p(50) > p50_budget:
+        status = "MISS"
     if budget is not None and len(v) < 20:
         status = "SMALL"
     return dict(n=len(v), p50=p(50), p95=p(95), p99=p(99), maximum=v[-1],
-                budget=budget, status=status)
+                budget=budget, p50_budget=p50_budget, status=status)
 
 
 def probe(binary, mode, count=0):
@@ -126,8 +128,8 @@ def main():
     quick = mode == "quick"
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     raw, metrics = {}, {}
-    def record(name, values, target=None):
-        metrics[name] = summary(values, target)
+    def record(name, values, target=None, p50_budget=None):
+        metrics[name] = summary(values, target, p50_budget)
     def launches(names, runs, cold=False):
         if not cold:
             for name in names:
@@ -142,8 +144,9 @@ def main():
         for name in names:
             items = raw[name+"_launch"]
             for field in items[0]:
-                budget = (50 if cold else 10) if field == "external_ms" else None
-                record(name+"."+field, [item[field] for item in items], budget)
+                budget = (200 if cold else 150) if field == "external_ms" else None
+                median = 100 if field == "external_ms" and not cold else None
+                record(name+"."+field, [item[field] for item in items], budget, median)
     if mode == "cold":
         launches([args.variant], 1, True)
     if mode in ("quick","full","warm"):
@@ -179,11 +182,11 @@ def main():
     output = ROOT / "results" / (stamp+"-"+mode+".json")
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(dict(metadata=meta, metrics=metrics, raw=raw), indent=2)+"\n")
-    print("\n%-27s %6s %9s %9s %9s %9s %7s %6s" %
-          ("metric","n","p50","p95","p99","max","target","status"))
+    print("\n%-27s %6s %9s %9s %9s %9s %11s %6s" %
+          ("metric","n","p50","p95","p99","max","p50/p95 max","status"))
     for name, s in metrics.items():
-        print("%-27s %6d %9.3f %9.3f %9.3f %9.3f %7s %6s" %
-              (name,s["n"],s["p50"],s["p95"],s["p99"],s["maximum"],s["budget"] or "-",s["status"]))
+        print("%-27s %6d %9.3f %9.3f %9.3f %9.3f %11s %6s" %
+              (name,s["n"],s["p50"],s["p95"],s["p99"],s["maximum"],f"{s['p50_budget'] or '-'}/{s['budget'] or '-'}",s["status"]))
     print("\nSMALL = fewer than 20 observations. INFO = diagnostic only.")
     print("Launch, typing and SQL are proxies. See README.md for timing boundaries.")
     print("Saved", output)

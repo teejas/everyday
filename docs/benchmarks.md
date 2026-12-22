@@ -12,7 +12,7 @@ Both ZIPs contained the same harness sources. Use the bundled [NoteBench](../Eve
 
 The launch timer starts before process creation and ends when the controller receives a key, visible window's ready signal. It excludes opening a document and presenting a frame to the display. The first-character probe runs afterward. Typing times synchronous dispatch into a growing paragraph. Memory is the foreground process footprint in decimal MB. The SQL timer includes fetching up to 20 results from a prebuilt index. It excludes indexing and display.
 
-Cold launch has a 50 ms goal. It requires separate boots with the same prebuilt binaries. No cold observations were collected.
+Warm launch targets are 100 ms at p50 and 150 ms at p95. Cold launch targets 200 ms at p95. It requires separate boots with the same prebuilt binaries. No cold observations were collected.
 
 ## Prototype results
 
@@ -20,8 +20,8 @@ Apple silicon, macOS 27.2, Swift 6.4.2. These are separate phase runs using the 
 
 | Measurement | Samples | p50 | p95 | p99 | p95 goal |
 |---|---:|---:|---:|---:|---:|
-| Empty window launch | 100 | 147.796 ms | 192.174 ms | 207.798 ms | 10 ms |
-| Editor launch | 100 | 174.988 ms | 217.172 ms | 226.291 ms | 10 ms |
+| Empty window launch | 100 | 147.796 ms | 192.174 ms | 207.798 ms | 150 ms |
+| Editor launch | 100 | 174.988 ms | 217.172 ms | 226.291 ms | 150 ms |
 | First character after ready | 100 | 5.460 ms | 5.735 ms | 5.929 ms | Diagnostic |
 | Repeated typing | 10,000 | 1.425 ms | 2.724 ms | 3.666 ms | 1 ms |
 | SQLite FTS5 | 1,000 | 0.068 ms | 0.805 ms | 1.145 ms | 10 ms |

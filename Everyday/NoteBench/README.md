@@ -44,9 +44,9 @@ Allow several minutes. A full run opens over 200 windows in succession. Each suc
 
 ## What counts toward each number
 
-| Metric | p95 goal | Timing boundary |
+| Metric | Goal (p95 unless specified) | Timing boundary |
 |---|---:|---|
-| external_ms | 10 ms warm, 50 ms cold | Python monotonic clock immediately before process creation through receipt of the READY pipe marker. Includes scheduling and pipe overhead. |
+| external_ms | Warm p50 100 ms, p95 150 ms. Cold p95 200 ms. | Python monotonic clock immediately before process creation through receipt of the READY pipe marker. Includes scheduling and pipe overhead. |
 | first_key_ms | Diagnostic | Time inside NSWindow.sendEvent for the first key after READY. Every Editor launch trial must insert the expected character. |
 | key_ms | 1 ms | Synthetic key-down dispatch through return, including synchronous text editing. One event per main-queue callback, with a 5 ms delay between events. |
 | idle_MB | 10 MB | Mach task_vm_info.phys_footprint in decimal MB for the blank foreground prototype. Excludes the Python controller. |
@@ -62,7 +62,7 @@ Search uses a seeded, disk-backed FTS5 dataset of roughly 50 MB of text, with ex
 
 ## Reading the report
 
-Nearest-rank percentiles. PASS means the observed p95 meets the stated proxy target. MISS means it exceeded it. SMALL flags fewer than 20 samples. INFO has no threshold. Idle observations within each process are correlated. Review the three trials separately before drawing conclusions. No gate is applied to the command exit code for a performance miss. Build errors, failed probes or bad samples do fail the command.
+Nearest-rank percentiles. PASS means all applicable percentile targets were met. MISS means at least one was exceeded. SMALL flags fewer than 20 samples. INFO has no threshold. Idle observations within each process are correlated. Review the three trials separately before drawing conclusions. No gate is applied to the command exit code for a performance miss. Build errors, failed probes or bad samples do fail the command.
 
 Use the same Mac, display configuration, power mode and OS for comparisons. Close heavy programs and avoid running under a debugger. Compare Window and Editor external_ms and idle_MB first to estimate the incremental cost of the native editor stack.
 

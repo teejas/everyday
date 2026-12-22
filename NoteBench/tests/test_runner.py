@@ -19,6 +19,13 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(summary([11]*20,10)["status"],"MISS")
         self.assertEqual(summary([1],10)["status"],"SMALL")
 
+    def test_launch_budgets(self):
+        self.assertEqual(summary([100]*10 + [150]*10, 150, 100)["status"], "PASS")
+        self.assertEqual(summary([101]*20, 150, 100)["status"], "MISS")
+        self.assertEqual(summary([100]*18 + [151]*2, 150, 100)["status"], "MISS")
+        self.assertEqual(summary([200]*20, 200)["status"], "PASS")
+        self.assertEqual(summary([201], 200)["status"], "SMALL")
+
     def test_pipe(self):
         r = self.fake("echo READY 100 200 300; echo PROBE 300000")
         self.assertEqual(r["first_key_ms"],.3)
